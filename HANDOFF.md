@@ -90,3 +90,7 @@
    - **WAND (slots `0x0A`/`0x0B`):** `31x32` XOR-random (`0x052A18`^`0x052A38`) + 2-polet S-kurve inde i tank-delays (`dC`/`dB`/`dA`) i 180° modfase.
    - **SPIN (slots `0x08`/`0x09`):** 800-punkts kvartbølge (`0x05294E`, `SPIN * 0.032 Hz`) udelukkende på udgangstaps *uden for* tanken i 0°/90° kvadratur + 180° modfase (aldrig i feedback-loop).
    - **Topologi-status (~90-95% låst):** 3-sektioners  tank @ 29.761 Hz + Hadamard kryds-feedback + 4x DRAM-skala ( samp) er verificeret og låst; næste runde er ren finpudsning uden topologi-skift.
+
+## 6. Kode-audit ( @ )
+- **Ubrugte rester til oprydning:** / (linje 58-59, 247), / (linje 62, 250) og  (linje 132).
+- **Aktiv jitter-kilde til fjernelse:** AM-gain        0        0.00re        0.00cp        0avio        0k   / (linje 207-208) samt delay-modulation på tidlige / taps.
