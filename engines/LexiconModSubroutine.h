@@ -74,9 +74,9 @@ public:
         s1_0 += cWander * (target0 - s1_0);
         s1_1 += cWander * (target1 - s1_1);
         const float spinEnv = static_cast<float>(std::min(1.5, std::max(0.0, static_cast<double>(spinVal)) / 38.0));
-        const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(kMasterClockHz)) * 0.50f * wandScale * spinEnv;
-        out.wandDelaySampL = (s1_0 * 2.2f) * halfPeakSamples;
-        out.wandDelaySampR = (s1_1 * 2.2f) * halfPeakSamples;
+        const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(kMasterClockHz)) * 0.035f * wandScale * spinEnv;
+        out.wandDelaySampL = s1_0 * halfPeakSamples;
+        out.wandDelaySampR = s1_1 * halfPeakSamples;
         return out;
     }
 
