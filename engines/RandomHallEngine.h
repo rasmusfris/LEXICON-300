@@ -9,7 +9,7 @@
 #include <sstream>
 
 struct HallTankConfig {
-    float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 1.00f, sinWanderMix = 0.65f;
+    float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 640.0f / 256.0f, sinWanderMix = 0.65f;
     float tdcyScale = 1.00f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 1.00f, sprdSpan = 0.65f, bloomGain = 0.55f;
     float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
