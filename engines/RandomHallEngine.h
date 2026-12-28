@@ -9,7 +9,7 @@
 #include <sstream>
 
 struct HallTankConfig {
-    float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 640.0f / 256.0f, sinWanderMix = 0.65f;
+    float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 3.50f, sinWanderMix = 0.65f;
     float tdcyScale = 1.00f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 1.00f, sprdSpan = 0.65f, bloomGain = 0.55f;
     float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
@@ -94,10 +94,10 @@ public:
         constexpr double kLexMasterClock = 29761.0;
         const double mcStep = kLexMasterClock / hostFs;
         const float cAntiAlias = 1.0f - std::exp (-6.28318530718f * 13400.0f / static_cast<float> (hostFs));
-        const float sr = static_cast<float> (hostFs), lex = sr / 29761.0f, twoPi = 6.28318530718f, invSr = 1.0f / sr;
+        const float sr = 29761.0f, twoPi = 6.28318530718f, invSr = 1.0f / 29761.0f;
         const float inGain = juce::Decibels::decibelsToGain (p.inLvlDb);
         const float effRtim = p.link ? juce::jlimit (0.05f, 60.49f, p.rtimS * (0.65f + 0.35f * (p.sizeM / 37.1f))) : juce::jmax (0.05f, p.rtimS);
-        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex * (p.concertMode ? 1.12f : 1.0f);
+        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * (1024.0f / 256.0f) * (p.concertMode ? 1.12f : 1.0f);
         const float diffNorm = juce::jlimit (0.0f, 1.0f, lookupDiff (p.diffP) * (360.0f / 256.0f));
         const float shpeNorm = lookupCurve (p.shpeV), rawSprd = lookupCurve (p.sprdV);
         const float sprdNorm = p.link ? juce::jlimit (0.0f, 1.0f, rawSprd * (0.60f + 0.40f * (p.sizeM / 37.1f))) : rawSprd;
@@ -140,15 +140,17 @@ public:
             aaL1 += cAntiAlias * (hostDryL - aaL1); aaL2 += cAntiAlias * (aaL1 - aaL2); aaL3 += cAntiAlias * (aaL2 - aaL3);
             aaR1 += cAntiAlias * (hostDryR - aaR1); aaR2 += cAntiAlias * (aaR1 - aaR2); aaR3 += cAntiAlias * (aaR2 - aaR3);
             mcPhase += mcStep;
-            {
+            while (mcPhase >= 1.0) {
+                mcPhase -= 1.0;
                 const float frac = juce::jlimit (0.0f, 1.0f, static_cast<float> (mcPhase / mcStep));
-                const float dryL = hostDryL, dryR = hostDryR;
+                const float dryL = inPrevL + (aaL3 - inPrevL) * (1.0f - frac);
+                const float dryR = inPrevR + (aaR3 - inPrevR) * (1.0f - frac);
                 float dL = dryL * inGain * 0.5f, dR = dryR * inGain * 0.5f;
                 for (size_t i = 0; i < 4; ++i) {
                     const float ddlyAdd = p.ddlyMs * 0.001f * sr * (0.15f + 0.10f * static_cast<float> (i));
                     const float g = kInG[i] * diffNorm;
-                    const float rL = inDiffL[i].readLinear (kInD[0][i] * lex + ddlyAdd), vL = dL - g * rL; inDiffL[i].push (vL); dL = rL + g * vL;
-                    const float rR = inDiffR[i].readLinear (kInD[1][i] * lex + ddlyAdd), vR = dR - g * rR; inDiffR[i].push (vR); dR = rR + g * vR;
+                    const float rL = inDiffL[i].readLinear (kInD[0][i] + ddlyAdd), vL = dL - g * rL; inDiffL[i].push (vL); dL = rL + g * vL;
+                    const float rR = inDiffR[i].readLinear (kInD[1][i] + ddlyAdd), vR = dR - g * rR; inDiffR[i].push (vR); dR = rR + g * vR;
                 }
                 preDelayL.push (dL); preDelayR.push (dR);
                 const float pdL = preDelayL.readLinear (pdlySamp), pdR = preDelayR.readLinear (pdlySamp);
@@ -156,9 +158,11 @@ public:
                 const float e1 = echo1.readLinear (d1Samp); echo1.push (inE_L); const float e2 = echo2.readLinear (d2Samp); echo2.push (inE_R);
                 const float e3 = echo3.readLinear (d3Samp); echo3.push (inE_L + e3 * fbk3); const float e4 = echo4.readLinear (d4Samp); echo4.push (inE_R + e4 * fbk4);
                 const float echoL = (e1 * g1 * 0.24f + e3 * g3 * 0.82f), echoR = (e2 * g2 * 0.24f + e4 * g4 * 0.82f);
-                const auto modOut = modSub.tickMasterClock (p.spinP, p.wandUs, cfg.spinDepth, cfg.wandScale * lex, cfg.spinHzMult, hostFs);
-                const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
-                const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * (1024.0f / 256.0f) * lex, (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex }};
+                const auto modOut = modSub.tickMasterClock (p.spinP, p.wandUs, cfg.spinDepth, cfg.wandScale, cfg.spinHzMult);
+                const float spMask = std::max (0.0f, 1.0f - 0.75f * wandNorm);
+                const float m0 = modOut.wandDelaySampL + (modOut.spinGainL - 1.0f) * (1024.0f / 256.0f) * spMask;
+                const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * spMask;
+                const std::array<float, 2> ms {{ m0, m1 }};
                 const std::array<float, 2> fb {{ 0.70710678f * (cfb[0] + cfb[1]), 0.70710678f * (cfb[0] - cfb[1]) }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
@@ -170,36 +174,36 @@ public:
                     const float u = pd[b] + fbs;
                     const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + 0.50f * rC;
                     apC[b].push (vC); dC[b].push (rC - 0.50f * vC);
-                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + sp[b] + wd[b]);
+                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + ms[b] * 0.65f);
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
                     const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
                     apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
-                    const float yB = dB[b].readLinear (kDB[b] * sizeScale + wd[b] * 0.65f);
+                    const float yB = dB[b].readLinear (kDB[b] * sizeScale - ms[b] * 0.55f);
                     lp2[b] = (1.0f - a_d) * yB + a_d * lp2[b];
                     const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] - 0.59f * rA;
                     apA[b].push (vA); dA[b].push (rA + 0.59f * vA);
-                    const float yA = dA[b].readLinear (kDA[b] * sizeScale - wd[b] * 0.45f);
+                    const float yA = dA[b].readLinear (kDA[b] * sizeScale + ms[b] * 0.50f);
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
                     const float dc = lp3[b] - dcX[b] + 0.9988f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
                     float sEarly = 0.0f, sTail = 0.0f;
                     for (size_t k = 0; k < 5; ++k) {
-                        sEarly += kSC[b][k] * dC[b].readLinear (std::max (4.0f, kTC[b][k] * tapScale + wd[b]));
-                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (std::max (4.0f, kTB[b][k] * tapScale - wd[b]));
-                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (std::max (4.0f, kTB[b][k] * tapScale - wd[b]));
-                        sTail  += kSA[b][k] * dA[b].readLinear (std::max (4.0f, kTA[b][k] * tapScale + wd[b]));
+                        sEarly += kSC[b][k] * dC[b].readLinear (kTC[b][k] * tapScale + ms[b]);
+                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (kTB[b][k] * tapScale - ms[b]);
+                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (kTB[b][k] * tapScale - ms[b]);
+                        sTail  += kSA[b][k] * dA[b].readLinear (kTA[b][k] * tapScale + ms[b]);
                     }
                     earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f);
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                
+                earlyOut[0] += mtL; earlyOut[1] += mtR;
                 const float earlyG = (320.0f - 272.0f * shpeNorm) / 256.0f, tailG = (160.0f + 224.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
                 const float rawL = (eMid + eSide) + (tMid + tSide), rawR = (eMid - eSide) + (tMid - tSide);
-                const float spinMask = std::max (0.0f, 1.0f - 0.75f * wandNorm) * (88.0f / 256.0f);
+                const float spinMask = (1.0f - 0.75f * wandNorm) * (88.0f / 256.0f);
                 const float sA = (modOut.spinGainL - 1.0f) * spinMask, sB = (modOut.spinGainR - 1.0f) * spinMask;
                 const float tL = (rawL * (1.0f + sA) + rawR * sB) * cfg.bloomGain, tR = (rawR * (1.0f - sA) - rawL * sB) * cfg.bloomGain;
                 shlfL += shlfCoeff * (tL - shlfL); shlfR += shlfCoeff * (tR - shlfR);
@@ -211,7 +215,9 @@ public:
                 inPrevL = aaL3; inPrevR = aaR3;
             }
             const float hFrac = static_cast<float> (mcPhase);
-            const float rawWetL = outHistL[3], rawWetR = outHistR[3]; outLpL = rawWetL; outLpR = rawWetR;
+            const float rawWetL = outHistL[2] + (outHistL[3] - outHistL[2]) * hFrac;
+            const float rawWetR = outHistR[2] + (outHistR[3] - outHistR[2]) * hFrac;
+            outLpL += cAntiAlias * (rawWetL - outLpL); outLpR += cAntiAlias * (rawWetR - outLpR);
             const float wetL = outLpL, wetR = outLpR;
             const float dryMix = p.killDry ? 0.0f : (1.0f - p.mixV), wetMix = p.killDry ? 1.0f : p.mixV;
             const float oL = hostDryL * dryMix + wetL * wetMix, oR = hostDryR * dryMix + wetR * wetMix;
@@ -225,17 +231,12 @@ private:
         void resize (int n) { buf.assign (static_cast<size_t> (std::max (8, n)), 0.0f); idx = 0; }
         inline void push (float v) { buf[idx] = v; if (++idx >= buf.size()) idx = 0; }
         inline float readLinear (float d) const {
-            const float maxD = static_cast<float> (buf.size() - 5);
-            const float dc = juce::jlimit (2.0f, maxD, d);
+            const float maxD = static_cast<float> (buf.size() - 3);
+            const float dc = juce::jlimit (1.0f, maxD, d);
             const int i0 = static_cast<int> (dc); const float f = dc - static_cast<float> (i0);
             const size_t sz = buf.size();
-            const size_t p0 = (idx + sz - 1 - static_cast<size_t> (i0)) % sz;
-            const size_t pm1 = (p0 + 1) % sz, p1 = (p0 + sz - 1) % sz, p2 = (p0 + sz - 2) % sz;
-            const float y0 = buf[pm1], y1 = buf[p0], y2 = buf[p1], y3 = buf[p2];
-            const float c0 = y1, c1 = 0.5f * (y2 - y0);
-            const float c2 = y0 - 2.5f * y1 + 2.0f * y2 - 0.5f * y3;
-            const float c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
-            return ((c3 * f + c2) * f + c1) * f + c0;
+            const size_t p0 = (idx + sz - 1 - static_cast<size_t> (i0)) % sz, p1 = (p0 + sz - 1) % sz;
+            return buf[p0] * (1.0f - f) + buf[p1] * f;
         }
     };
     double fs = 48000.0, mcPhase = 0.0;
