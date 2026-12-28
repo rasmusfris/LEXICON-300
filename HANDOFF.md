@@ -94,3 +94,5 @@
 ## 6. Kode-audit ( @ )
 - **Ubrugte rester til oprydning:** / (linje 58-59, 247), / (linje 62, 250) og  (linje 132).
 - **Aktiv jitter-kilde til fjernelse:** AM-gain        0        0.00re        0.00cp        0avio        0k   / (linje 207-208) samt delay-modulation på tidlige / taps.
+- **Ubrugte rester til oprydning:** `outAp`/`outAp2` (linje 58-59, 247), `roll2L`/`roll2R` (linje 62, 250) og `hermite4` (linje 132).
+- **Aktiv jitter-kilde til fjernelse:** AM-gain `sA`/`sB` (linje 207-208) samt delay-modulation på tidlige `mtL`/`mtR` taps.
