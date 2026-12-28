@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.15)
+project(Lexicon300Headless VERSION 12.0.41)
+set(CMAKE_CXX_STANDARD 17)
+add_subdirectory(/home/rasmus/JUCE /home/rasmus/JUCE/build)
+juce_add_console_app(lexicon300-headless PRODUCT_NAME "Lexicon 300 Headless")
+target_sources(lexicon300-headless PRIVATE HeadlessMain.cpp /home/rasmus/lexicon300/PluginProcessor.cpp /home/rasmus/lexicon300/PluginEditor.cpp)
+target_include_directories(lexicon300-headless PRIVATE /home/rasmus/lexicon300 /home/rasmus/lexicon300/engines)
+target_compile_definitions(lexicon300-headless PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_ALSA=1 JUCE_JACK=1 JucePlugin_Name="Lexicon 300 Reverb" JucePlugin_Manufacturer="ContemPlate" JucePlugin_VersionString="12.0.41")
+target_link_libraries(lexicon300-headless PRIVATE juce::juce_audio_utils juce::juce_audio_devices juce::juce_audio_processors juce::juce_dsp juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
+target_compile_definitions(lexicon300-headless PRIVATE APP_VER="${PROJECT_VERSION}")

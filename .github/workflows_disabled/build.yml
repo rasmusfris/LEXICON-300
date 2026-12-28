@@ -1,0 +1,84 @@
+name: Build macOS & Windows Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+env:
+  VERSION: v1.1.0
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --target ContemPlate300_Standalone ContemPlate300_AU ContemPlate300_VST3 --parallel
+      - run: |
+          mkdir -p macos_out
+          cp -R build/ContemPlate300_artefacts/Release/Standalone/Lexicon 300 Rich Plate.app macos_out/ContemPlate300-${{ env.VERSION }}.app
+          cp -R build/ContemPlate300_artefacts/Release/AU/Lexicon 300 Rich Plate.component macos_out/ContemPlate300-${{ env.VERSION }}.component
+          cp -R build/ContemPlate300_artefacts/Release/VST3/Lexicon 300 Rich Plate.vst3 macos_out/ContemPlate300-${{ env.VERSION }}.vst3
+          codesign --force --deep --sign - macos_out/ContemPlate300-${{ env.VERSION }}.app
+          codesign --force --deep --sign - macos_out/ContemPlate300-${{ env.VERSION }}.component
+          codesign --force --deep --sign - macos_out/ContemPlate300-${{ env.VERSION }}.vst3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-artefacts
+          path: macos_out/
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release "-DJUCE_ASIO_DIR=${{ github.workspace }}/asiosdk/common"
+      - run: cmake --build build --config Release --target ContemPlate300_Standalone ContemPlate300_VST3 --parallel
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path win_out
+          $vst = Get-ChildItem -Path "build", "C:\Program Files\Common Files\VST3" -Filter "Lexicon 300 Rich Plate.vst3" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          $exe = Get-ChildItem -Path "build" -Filter "Lexicon 300 Rich Plate.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($vst) { Copy-Item -Recurse $vst.FullName "win_out/ContemPlate300-${{ env.VERSION }}.vst3" }
+          if ($exe) { Copy-Item $exe.FullName "win_out/ContemPlate300-${{ env.VERSION }}-Windows-Standalone.exe" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-artefacts
+          path: win_out/
+
+  publish-release:
+    needs: [ build-macos, build-windows ]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-artefacts
+          path: bundle/macOS
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-artefacts
+          path: bundle/Windows
+      - run: |
+          cp README.md bundle/README-${{ env.VERSION }}.md
+          cp README.md bundle/INFO-${{ env.VERSION }}.txt
+          ditto -c -k --sequesterRsrc --keepParent bundle ContemPlate300-${{ env.VERSION }}-Komplet-Pakke.zip
+          (cd bundle/Windows && zip -r -q ../../ContemPlate300-${{ env.VERSION }}-Windows.zip .)
+          mkdir -p dmg_stage/Plugins
+          cp -R bundle/macOS/ContemPlate300-${{ env.VERSION }}.app dmg_stage/
+          cp -R bundle/macOS/ContemPlate300-${{ env.VERSION }}.component dmg_stage/Plugins/
+          cp -R bundle/macOS/ContemPlate300-${{ env.VERSION }}.vst3 dmg_stage/Plugins/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "ContemPlate300 ${{ env.VERSION }}" -srcfolder dmg_stage -ov -format UDZO ContemPlate300-${{ env.VERSION }}-macOS.dmg
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: ContemPlate300 ${{ env.VERSION }} (macOS & Windows)
+          files: |
+            ContemPlate300-${{ env.VERSION }}-Komplet-Pakke.zip
+            ContemPlate300-${{ env.VERSION }}-macOS.dmg
+            ContemPlate300-${{ env.VERSION }}-Windows.zip

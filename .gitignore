@@ -1,0 +1,12 @@
+build/
+build-win/
+build_*/
+compile_outputs/
+.DS_Store
+*.bak
+lexicon300-headless
+
+juce-src/
+
+build-mac/
+_archive/

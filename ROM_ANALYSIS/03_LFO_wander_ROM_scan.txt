@@ -1,0 +1,5 @@
+# SCANNING AF U22 OG U23 FOR FASTE LFO / WANDER-OPSLAGSTABELLER
+===============================================================
+
+RESULTAT: Ingen fast sinus/wander-opslagstabel fundet i hverken U22 eller U23.
+KONKLUSION: Motorola 68000-CPU'en genererer SPIN/WAND algoritmisk i RAM (filtered random walk / LFO) og opdaterer Lexichip-registrene via timer-interrupt.
