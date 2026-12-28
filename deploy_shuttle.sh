@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-cd /Users/rasmus/Desktop/GitHub/ContemPlate300
+cd "/Users/rasmus/Desktop/GitHub/LEXICON 300"
 VER="${1#v}"
 [ -z "$VER" ] && exit 1
 python3 -c "import pathlib, re; [p.write_text(re.sub(r'(?:[689]|1[0-9])\.\d+\.\d+', '$VER', p.read_text())) for p in map(pathlib.Path, ['PluginEditor.cpp','rpi_headless/HeadlessMain.cpp','rpi_headless/index.html'])]"
