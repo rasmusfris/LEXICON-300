@@ -9,7 +9,7 @@
 #include <sstream>
 
 struct HallTankConfig {
-    float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 3.50f, sinWanderMix = 0.65f;
+    float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 1.00f, sinWanderMix = 0.65f;
     float tdcyScale = 160.0f / 256.0f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 0.85f, sprdSpan = 0.25f, bloomGain = 0.55f;
     float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
@@ -169,11 +169,11 @@ public:
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
                     const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
                     apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
-                    const float yB = dB[b].readLinear (kDB[b] * sizeScale + wd[b] * 0.65f);
+                    const float yB = dB[b].readLinear (kDB[b] * sizeScale);
                     lp2[b] = (1.0f - a_d) * yB + a_d * lp2[b];
                     const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] - 0.59f * rA;
                     apA[b].push (vA); dA[b].push (rA + 0.59f * vA);
-                    const float yA = dA[b].readLinear (kDA[b] * sizeScale - wd[b] * 0.45f);
+                    const float yA = dA[b].readLinear (kDA[b] * sizeScale);
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
                     const float dc = lp3[b] - dcX[b] + 0.9988f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
