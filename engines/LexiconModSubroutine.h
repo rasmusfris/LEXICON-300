@@ -31,7 +31,7 @@ public:
         phase800 = 0.0; rndTimer = 0.0;
         idxA0 = 0; idxB0 = 0; idxA1 = 11; idxB1 = 17;
         target0 = evalXorNorm(idxA0, idxB0); target1 = evalXorNorm(idxA1, idxB1);
-        s1_0 = target0; s1_1 = target1;
+        s1_0 = s2_0 = target0; s1_1 = s2_1 = target1;
     }
 
     static float lookupWave800(double pos) {
@@ -68,14 +68,14 @@ public:
             idxA1 = static_cast<uint8_t>((idxA1 + 1) % 31); idxB1 = static_cast<uint8_t>((idxB1 + 1) & 31);
             target0 = evalXorNorm(idxA0, idxB0); target1 = evalXorNorm(idxA1, idxB1);
         }
-        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 1.15 * invHostFs));
-        s1_0 += cWander * (target0 - s1_0); 
-        s1_1 += cWander * (target1 - s1_1); 
+        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 1.65 * invHostFs));
+        s1_0 += cWander * (target0 - s1_0); s2_0 += cWander * (s1_0 - s2_0); 
+        s1_1 += cWander * (target1 - s1_1); s2_1 += cWander * (s1_1 - s2_1); 
 
         // Eksakt ROM-udsving (CPU 0x04A1D2 #00.07): wandUs * 0.07 µs peak-to-peak (±0.035 µs) ved 48.000 Hz
         const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(fsSafe)) * 0.035f * wandScale;
-        out.wandDelaySampL = s1_0 * halfPeakSamples;
-        out.wandDelaySampR = s1_1 * halfPeakSamples;
+        out.wandDelaySampL = s2_0 * halfPeakSamples;
+        out.wandDelaySampR = s2_1 * halfPeakSamples;
         return out;
     }
 
