@@ -8,7 +8,7 @@
 class LexiconModSubroutine {
 public:
     static constexpr double kMasterClockHz = 29761.0;
-    static constexpr double kInvMasterClock = 1.0 / kMasterClockHz;
+    static constexpr double invFs = 1.0 / kMasterClockHz;
 
     // ROM-tabel 0x0005294E (U22+0x1294E, 201 bytes kvartbølge-kurve)
     static constexpr std::array<uint8_t, 201> kWaveQuarter {{
@@ -49,34 +49,35 @@ public:
         return at(idx) + (at(idx + 1) - at(idx)) * frac;
     }
 
-    Output tickMasterClock(float spinVal, float wandUs, float fixedSpinDepth = 0.375f, float wandScale = 1.0f, float spinHzMult = 0.2734375f) {
+    Output tickMasterClock(float spinVal, float wandUs, float fixedSpinDepth = 0.375f, float wandScale = 1.0f, float spinHzMult = 0.2734375f, double hostFs = 48000.0) {
+        const double fsSafe = std::max(8000.0, hostFs), invFs = 1.0 / fsSafe;
         Output out;
         if (spinVal <= 0.0f) return out;
 
         // 1. SPIN (SUB_038F28 @ 0x03905C): 800-punkts kvartbølge i 0° / 90° kvadratur
         const double u = std::max(0.0, static_cast<double>(spinVal)) / 48.0; const double u2 = u * u; const double spinHz = (48.0 * ((46.0 / 256.0) * u + (210.0 / 256.0) * u2 * u2 * u)) * static_cast<double>(spinHzMult);
-        phase800 += spinHz * 800.0 * kInvMasterClock;
+        phase800 += spinHz * 800.0 * invFs;
         if (phase800 >= 800.0) phase800 -= 800.0;
         out.spinGainL = 1.0f + fixedSpinDepth * lookupWave800(phase800);
         out.spinGainR = 1.0f + fixedSpinDepth * lookupWave800(phase800 + 200.0);
 
         // 2. WAND (SUB_038F28 @ 0x039158 + SUB_039400 @ 0x039436): 1-polet ROM-slew paa fuld 0..127 XOR-sekvens
         if (wandUs <= 0.0f) return out;
-        rndTimer += 16.0 * kInvMasterClock;
+        rndTimer += 16.0 * invFs;
         if (rndTimer >= 1.0) {
             rndTimer -= 1.0;
             idxA0 = static_cast<uint8_t>((idxA0 + 1) % 31); idxB0 = static_cast<uint8_t>((idxB0 + 1) & 31);
             idxA1 = static_cast<uint8_t>((idxA1 + 1) % 31); idxB1 = static_cast<uint8_t>((idxB1 + 1) & 31);
             target0 = evalXorNorm(idxA0, idxB0); target1 = evalXorNorm(idxA1, idxB1);
         }
-        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 0.85 * kInvMasterClock));
-        s1_0 += cWander * (target0 - s1_0); s2_0 += cWander * (s1_0 - s2_0);
-        s1_1 += cWander * (target1 - s1_1); s2_1 += cWander * (s1_1 - s2_1);
+        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 1.15 * invFs));
+        s1_0 += cWander * (target0 - s1_0); 
+        s1_1 += cWander * (target1 - s1_1); 
 
         // Eksakt ROM-udsving (CPU 0x04A1D2 #00.07): wandUs * 0.07 µs peak-to-peak (±0.035 µs) ved 29.761 Hz
-        const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(kMasterClockHz)) * 0.035f * wandScale;
-        out.wandDelaySampL = s2_0 * halfPeakSamples;
-        out.wandDelaySampR = s2_1 * halfPeakSamples;
+        const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(fsSafe)) * 0.035f * wandScale;
+        out.wandDelaySampL = s1_0 * halfPeakSamples;
+        out.wandDelaySampR = s1_1 * halfPeakSamples;
         return out;
     }
 
