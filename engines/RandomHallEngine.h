@@ -10,9 +10,9 @@
 
 struct HallTankConfig {
     float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 3.50f, sinWanderMix = 0.65f;
-    float tdcyScale = 1.00f, rollScale = 1.00f, roll2PoleMix = 0.10f;
+    float tdcyScale = 0.72f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 0.85f, sprdSpan = 0.25f, bloomGain = 0.55f;
-    float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
+    float gApC = 0.62f, gApB = 0.62f, inDrive = 1.00f, outGain = 1.00f;
     float midDipDb = 0.0f, airShelfDb = 0.0f, spinDepth = 0.375f;
     float plateSizeBase = 108.0f / 256.0f, plateSizeSpan = 189.0f / 256.0f, plateRollScale = 1.65f;
     float plateEarlyGain = 2.45f, plateSprdBase = 0.20f, plateSprdSpan = 3.35f, plateOutGain = 0.42f;
@@ -165,7 +165,7 @@ public:
                     const float u = pd[b] + fbs;
                     const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + 0.50f * rC;
                     apC[b].push (vC); dC[b].push (rC - 0.50f * vC);
-                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + sp[b] + wd[b]);
+                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + wd[b]);
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
                     const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
                     apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
@@ -189,7 +189,7 @@ public:
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                earlyOut[0] += mtL * 0.5f; earlyOut[1] += mtR * 0.5f;
+                earlyOut[0] += mtL * 0.15f; earlyOut[1] += mtR * 0.15f;
                 const float earlyG = (320.0f - 272.0f * shpeNorm) / 256.0f, tailG = (160.0f + 224.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
