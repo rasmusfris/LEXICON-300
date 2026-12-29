@@ -53,7 +53,7 @@ public:
         if (spinVal <= 0.0f) return out;
 
         // 1. SPIN (SUB_038F28 @ 0x03905C): 800-punkts kvartbølge i 0° / 90° kvadratur
-        const double u = std::max(0.0, static_cast<double>(spinVal)) / 48.0; const double u2 = u * u; const double spinHz = (48.0 * ((46.0 / 256.0) * u + (210.0 / 256.0) * u2 * u2 * u)) * static_cast<double>(spinHzMult);
+        const double u = std::max(0.0, static_cast<double>(spinVal)) / 48.0; const double u2 = u * u; const double spinCurve = (46.0 / 256.0) * u + (210.0 / 256.0) * u2 * u2 * u; const double spinHz = (48.0 * spinCurve) * static_cast<double>(spinHzMult);
         phase800 += spinHz * 800.0 * invHostFs;
         if (phase800 >= 800.0) phase800 -= 800.0;
         out.spinGainL = 1.0f + fixedSpinDepth * lookupWave800(phase800);
@@ -68,12 +68,12 @@ public:
             idxA1 = static_cast<uint8_t>((idxA1 + 1) % 31); idxB1 = static_cast<uint8_t>((idxB1 + 1) & 31);
             target0 = evalXorNorm(idxA0, idxB0); target1 = evalXorNorm(idxA1, idxB1);
         }
-        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 0.18 * invHostFs));
+        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 0.45 * invHostFs));
         s1_0 += cWander * (target0 - s1_0); s2_0 += cWander * (s1_0 - s2_0); 
         s1_1 += cWander * (target1 - s1_1); s2_1 += cWander * (s1_1 - s2_1); 
 
         // Eksakt ROM-udsving (CPU 0x04A1D2 #00.07): wandUs * 0.07 µs peak-to-peak (±0.035 µs) ved 48.000 Hz
-        const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(fsSafe)) * 0.5f * wandScale;
+        const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(fsSafe)) * 0.25f * static_cast<float>(spinCurve) * wandScale;
         out.wandDelaySampL = s2_0 * halfPeakSamples;
         out.wandDelaySampR = s2_1 * halfPeakSamples;
         return out;
