@@ -177,14 +177,11 @@ public:
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
                     const float dc = lp3[b] - dcX[b] + 0.9988f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
-                    float sEarly = 0.0f, sTail = 0.0f;
-                    for (size_t k = 0; k < 5; ++k) {
-                        sEarly += kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * tapScale * 0.25f, kTC[b][k] * tapScale + wd[b]));
-                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - wd[b]));
-                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - wd[b]));
-                        sTail  += kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale + wd[b]));
-                    }
-                    earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
+                    const float eTap = 0.35f * dC[b].readLinear (kTC[b][0] * tapScale)
+                                     + 0.35f * dB[b].readLinear (kTB[b][1] * tapScale)
+                                     + 0.30f * dA[b].readLinear (kTA[b][0] * tapScale);
+                    earlyOut[b] = eTap * 0.65f;
+                    tailOut[b]  = (0.72f * lp3[b] + 0.28f * lp2[b]) * 0.85f;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
@@ -194,9 +191,7 @@ public:
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
                 const float rawL = (eMid + eSide) + (tMid + tSide), rawR = (eMid - eSide) + (tMid - tSide);
-                const float spinMask = (1.0f - 0.75f * wandNorm) * (88.0f / 256.0f);
-                const float sA = (modOut.spinGainL - 1.0f) * spinMask, sB = (modOut.spinGainR - 1.0f) * spinMask;
-                const float tL = (rawL * (1.0f + sA) + rawR * sB) * cfg.bloomGain, tR = (rawR * (1.0f - sA) - rawL * sB) * cfg.bloomGain;
+                const float tL = rawL * cfg.bloomGain, tR = rawR * cfg.bloomGain;
                 shlfL += shlfCoeff * (tL - shlfL); shlfR += shlfCoeff * (tR - shlfR);
                 const float revL = (tL - shlfAtt * (tL - shlfL)) * rlvlGain, revR = (tR - shlfAtt * (tR - shlfR)) * rlvlGain;
                 roll1L += rollCoeff * (revL - roll1L); roll1R += rollCoeff * (revR - roll1R);
