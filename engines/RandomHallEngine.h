@@ -154,7 +154,7 @@ public:
                 const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
                 const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 4.0f * lex, (modOut.spinGainR - 1.0f) * 4.0f * lex }};
-                const std::array<float, 2> fb {{ (252.0f / 256.0f) * cfb[0] + (36.0f / 256.0f) * cfb[1], (252.0f / 256.0f) * cfb[1] + (36.0f / 256.0f) * cfb[0] }};
+                const std::array<float, 2> fb {{ 0.913545f * cfb[0] + 0.406737f * cfb[1], 0.913545f * cfb[1] - 0.406737f * cfb[0] }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
