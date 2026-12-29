@@ -165,11 +165,11 @@ public:
                     const float u = pd[b] + fbs;
                     const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + 0.50f * rC;
                     apC[b].push (vC); dC[b].push (rC - 0.50f * vC);
-                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + wd[b]);
+                    const float yC = dC[b].readLinear (kDC[b] * sizeScale);
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
                     const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
                     apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
-                    const float yB = dB[b].readLinear (kDB[b] * sizeScale);
+                    const float yB = dB[b].readLinear (kDB[b] * sizeScale + wd[b]);
                     lp2[b] = (1.0f - a_d) * yB + a_d * lp2[b];
                     const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] - 0.59f * rA;
                     apA[b].push (vA); dA[b].push (rA + 0.59f * vA);
