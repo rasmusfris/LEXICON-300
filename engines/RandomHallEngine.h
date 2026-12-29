@@ -112,8 +112,8 @@ public:
         const float pdlySamp = juce::jlimit (1.0f, sr * 0.60f, p.pdlyMs * 0.001f * sr);
         const float d1Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly1Ms * 0.001f * sr), d2Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly2Ms * 0.001f * sr);
         const float d3Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly3Ms * 0.001f * sr), d4Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly4Ms * 0.001f * sr);
-        const float g1 = p.lvl1Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
-        const float g3 = p.lvl3Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
+        const float g1 = p.lvl1Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
+        const float g3 = p.lvl3Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
         const float fbk3 = juce::jlimit (-0.95f, 0.95f, p.fbk3Pct * 0.01f), fbk4 = juce::jlimit (-0.95f, 0.95f, p.fbk4Pct * 0.01f);
         static constexpr std::array<std::array<float, 4>, 2> kInD {{ {{ 45.0f, 74.0f, 156.0f, 241.0f }}, {{ 39.0f, 61.0f, 169.0f, 259.0f }} }};
         static constexpr std::array<float, 4> kInG {{ 0.625f, -0.750f, -0.658f, 0.687f }};
@@ -175,7 +175,7 @@ public:
                     apA[b].push (vA); dA[b].push (rA + 0.68f * vA);
                     const float yA = dA[b].readLinear (kDA[b] * sizeScale - wd[b] * 0.45f);
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
-                    const float dc = lp3[b] - dcX[b] + 0.9988f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
+                    const float fbSig = 0.72f * lp3[b] + 0.28f * lp2[b]; const float dc = fbSig - dcX[b] + 0.9988f * dcY[b]; dcX[b] = fbSig; dcY[b] = dc;
                     cfb[b] = dc;
                     float sEarly = 0.0f, sTail = 0.0f;
                     for (size_t k = 0; k < 5; ++k) {
