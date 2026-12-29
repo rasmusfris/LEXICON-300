@@ -44,14 +44,14 @@
    - `Bits 4..0` (`0x001F`): `0x00` = DRAM `[ptr+A]`, `0x01` = `[ptr+A+1]`, `0x17` = ALU-register, `0x18` = ADC ind, `0x19` = DAC ud, `0x1A/0x1B` = Cross-bank bus (`step 02, 12, 66, 75, 84`).
    - **Aktiv-lav / inverteret koefficient-bus:** `K_true = K_bs ^ 0xFFFF` (`0xFF00` -> `0x00FF`, `0x4B7F` -> `-0.58984`, `0xCB7F` -> `+0.41016`).
 4. **De 27 eksakte DRAM-taps i `Random Hall` (`U22 0x18942` & `0x18B82`):**
-   - **Bank 0 (`ms @ 29.761 kHz`):** `0.37, 2.18, 5.17, 7.33, 9.11, 11.29, 12.50, 15.32, 15.46, 20.19, 20.70, 21.47, 24.46, 25.00, 27.99 ms`.
-   - **Bank 1 (`ms @ 29.761 kHz`):** `2.59, 6.89, 8.17, 8.57, 13.84, 14.38, 16.03, 19.05, 20.33, 20.63, 25.27, 25.74, 26.34, 31.72 ms`.
+   - **Bank 0 (`ms @ 48.000 Hz (U22 ROM-skaleret)`):** `0.37, 2.18, 5.17, 7.33, 9.11, 11.29, 12.50, 15.32, 15.46, 20.19, 20.70, 21.47, 24.46, 25.00, 27.99 ms`.
+   - **Bank 1 (`ms @ 48.000 Hz (U22 ROM-skaleret)`):** `2.59, 6.89, 8.17, 8.57, 13.84, 14.38, 16.03, 19.05, 20.33, 20.63, 25.27, 25.74, 26.34, 31.72 ms`.
    - **L/R ortogonalitet:** Bank 0 og Bank 1 kobles via ortogonal Hadamard-feedback (`[[+g, +g], [+g, -g]] / sqrt(2)`), hvilket giver det fysisk målte `L/R Corr = 0.00` i `01_P101_STATIC.wav`.
 
 ## 5. Offline VM-Verifikationsresultater (`ROM_ANALYSIS/verify_rom_vm.py`)
 - **Ortogonal Hadamard-kobling + 27 ROM-taps (`U22 0x18942` & `0x18B82`):** Giver **`L/R Corr = -0.00`** (Facit `01_P101_STATIC.wav`: `+0.01`).
 - **RT60-kalibrering:** Samlet sløjfelængde `49.21 ms`; `g_loop = 0.857` giver `RT60 = 2.70 s` (med allpass-energi-bidrag), så `g_loop = 0.840` rammer Facit **`2.21 s`** eksakt.
-- **2 kHz FM-sidebånds-fund (`02_P101_LIVE.wav`):** Ved `mod_depth = 2.2 samples` lå sidebåndene på `-22.3 dB` (`1.22 Hz`) og `-20.5 dB` (`2.44 Hz`), mens fysisk Lexicon 300 v3.5 ligger på **`-11.2 dB` (`1.22 Hz`) og `-8.6 dB` (`2.44 Hz`)** — dvs. det fysiske modulationsudsving fra `SPIN = 38` + `WAND = 10100 µs` på allpass- og tap-adresserne er **ca. `3.7x` højere (`±8..15 samples` @ 29.761 kHz)**, hvilket er kilden til den ægte 3D-shimmer.
+- **2 kHz FM-sidebånds-fund (`02_P101_LIVE.wav`):** Ved `mod_depth = 2.2 samples` lå sidebåndene på `-22.3 dB` (`1.22 Hz`) og `-20.5 dB` (`2.44 Hz`), mens fysisk Lexicon 300 v3.5 ligger på **`-11.2 dB` (`1.22 Hz`) og `-8.6 dB` (`2.44 Hz`)** — dvs. det fysiske modulationsudsving fra `SPIN = 38` + `WAND = 10100 µs` på allpass- og tap-adresserne er **ca. `3.7x` højere (`±8..15 samples` @ 48.000 Hz (U22 ROM-skaleret))**, hvilket er kilden til den ægte 3D-shimmer.
 - **Næste skridt i `verify_rom_vm.py` før C++-integration:** Sæt `g_loop = 0.840`, `mod_depth = 8.2` på allpass/tap-læsningerne samt `SHAP = 120` bloom-vægtning, og verificér at `RT60 = 2.21 s`, `Corr = 0.00`, `Bloom @ 105–120 ms` og `FM-sidebånd = -11.2 / -8.6 dB` rammer 100 % på én gang.
 
 ## 6. Fuld Offline Verifikation Bestået (`ROM_ANALYSIS/verify_rom_vm.py` — 23. dec. 2026)
@@ -89,4 +89,4 @@
 3. **Mod depth (`SPIN` & `WAND` — kun 2 ægte ROM-steder):**
    - **WAND (slots `0x0A`/`0x0B`):** `31x32` XOR-random (`0x052A18`^`0x052A38`) + 2-polet S-kurve inde i tank-delays (`dC`/`dB`/`dA`) i 180° modfase.
    - **SPIN (slots `0x08`/`0x09`):** 800-punkts kvartbølge (`0x05294E`, `SPIN * 0.032 Hz`) udelukkende på udgangstaps *uden for* tanken i 0°/90° kvadratur + 180° modfase (aldrig i feedback-loop).
-   - **Topologi-status (~90-95% låst):** 3-sektioners  tank @ 29.761 Hz + Hadamard kryds-feedback + 4x DRAM-skala ( samp) er verificeret og låst; næste runde er ren finpudsning uden topologi-skift.
+   - **Topologi-status (~90-95% låst):** 3-sektioners  tank @ 48.000 Hz + Hadamard kryds-feedback + 4x DRAM-skala ( samp) er verificeret og låst; næste runde er ren finpudsning uden topologi-skift.

@@ -1,4 +1,4 @@
-# ContemPlate300 — Komplet Teknisk Handoff & Projektstatus
+# LEXICON 300 — Komplet Teknisk Handoff & Projektstatus
 **Dato:** 21. december 2026 | **Repo:** `https://github.com` | **Deploy target:** Shuttle DS77U (`192.168.1.190`) | **Reference-HW:** Lexicon 300 v3.5
 
 ---
@@ -33,7 +33,7 @@
 ---
 
 ## 3. Komplet ROM-dokumentation i `ROM_ANALYSIS/` (100 % read-only udtræk)
-Alle filer ligger i `/Users/rasmus/Desktop/GitHub/ContemPlate300/ROM_ANALYSIS/` og er pushet til GitHub:
+Alle filer ligger i `/Users/rasmus/Desktop/GitHub/LEXICON 300/ROM_ANALYSIS/` og er pushet til GitHub:
 1. `01_presets_U22_vs_CPP.txt`: Rå 16-bit ROM-ord fra `U22_M300_v3.00.bin` vs. `PluginProcessor.cpp` for alle 33 presets (`P101`–`P133`).
 2. `02_lexichip_microcode_og_koefficienter.txt`: Lexichip ASIC-mikrocode i `U22`:
    * `Random Hall` @ `CPU 0x58942` (`U22+0x18942`, 333+ ord)

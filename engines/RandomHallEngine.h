@@ -90,7 +90,7 @@ public:
         };
         const auto& cfg = HallTankConfig::global();
         const double hostFs = std::max (8000.0, fs);
-        const float sr = static_cast<float>(hostFs), lex = sr / 29761.0f, twoPi = 6.28318530718f, invSr = 1.0f / sr;
+        const float sr = static_cast<float>(hostFs), lex = 1.612849f * (sr / 48000.0f), twoPi = 6.28318530718f, invSr = 1.0f / sr;
         const float cOutLp = 1.0f - std::exp (-twoPi * 15500.0f * invSr);
         const float inGain = juce::Decibels::decibelsToGain (p.inLvlDb);
         const float effRtim = p.link ? juce::jlimit (0.05f, 60.49f, p.rtimS * (0.65f + 0.35f * (p.sizeM / 37.1f))) : juce::jmax (0.05f, p.rtimS);

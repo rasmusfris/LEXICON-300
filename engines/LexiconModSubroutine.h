@@ -7,7 +7,6 @@
 // 1:1 Lexicon 300 Modulations-subrutine v9.6.87 (U22/U23 SUB_038F28 + SUB_039400)
 class LexiconModSubroutine {
 public:
-    static constexpr double kMasterClockHz = 29761.0;
     static constexpr double invHostFs = 1.0 / kMasterClockHz;
 
     // ROM-tabel 0x0005294E (U22+0x1294E, 201 bytes kvartbølge-kurve)
@@ -74,7 +73,7 @@ public:
         s1_0 += cWander * (target0 - s1_0); 
         s1_1 += cWander * (target1 - s1_1); 
 
-        // Eksakt ROM-udsving (CPU 0x04A1D2 #00.07): wandUs * 0.07 µs peak-to-peak (±0.035 µs) ved 29.761 Hz
+        // Eksakt ROM-udsving (CPU 0x04A1D2 #00.07): wandUs * 0.07 µs peak-to-peak (±0.035 µs) ved 48.000 Hz
         const float halfPeakSamples = (std::max(0.0f, wandUs) * 1.0e-6f * static_cast<float>(fsSafe)) * 0.035f * wandScale;
         out.wandDelaySampL = s1_0 * halfPeakSamples;
         out.wandDelaySampR = s1_1 * halfPeakSamples;

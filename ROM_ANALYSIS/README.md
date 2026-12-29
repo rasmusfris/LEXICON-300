@@ -1,4 +1,4 @@
-# ContemPlate300 — ROM-dokumentation & DSP-arkitekturstatus
+# LEXICON 300 — ROM-dokumentation & DSP-arkitekturstatus
 
 ## Mappeindhold (`ROM_ANALYSIS/`)
 1. `01_presets_U22_vs_CPP.txt` — Komplet side-om-side dump af alle 33 presets (`P101`–`P133`) fra `U22_M300_v3.00.bin` og `PluginProcessor.cpp`.

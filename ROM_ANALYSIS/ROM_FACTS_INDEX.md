@@ -1,4 +1,4 @@
-# ContemPlate300 — Verificeret ROM-Faktaindeks (Ingen Gen-Udlæsning)
+# LEXICON 300 — Verificeret ROM-Faktaindeks (Ingen Gen-Udlæsning)
 
 ## 1. Hoved-algoritmetabel (`U22_300L_v3.50.bin @ 0x0FB08..0x0FB22`)
 * `0x0FB0A` -> `0x00056514` (`Ambience`)
@@ -8,7 +8,7 @@
 * `0x1A592` -> `Rich Plate` (333 ord mikrocode)
 
 ## 2. Ambience (`U22_300L_v3.50.bin @ 0x15FA0..0x16970` — Låst i `v9.6.50`)
-* Blok 1 (7 skarpe taps): `0x15FA0..0x16056` (spænd `972` samp @ `29.761 kHz`)
+* Blok 1 (7 skarpe taps): `0x15FA0..0x16056` (spænd `972` samp @ `48.000 Hz (U22 ROM-skaleret)`)
 * Blok 2 (15-taps parabel-tank): `0x16948..0x16970` (`7` L + `8` R, spænd `2403` samp = `2.47x` Blok 1) + Q1.23 vægte `@ 0x16886..0x168EA`
 * 3 parallelle ROM-allpasser: `-0.65793f` (`0x165FA`), `+0.68689f` (`0x165FE`), `-0.75168f` (`0x1683A`), mix `0.87488f` (`0x1660E`) / `0.49988f` (`0x1662A`)
 

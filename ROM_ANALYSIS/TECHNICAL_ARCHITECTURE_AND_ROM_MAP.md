@@ -1,6 +1,6 @@
-# ContemPlate300 (`v9.9.0`) — Komplet Teknisk Dokumentation & ROM-Sammenhæng
+# LEXICON 300 (`v9.9.0`) — Komplet Teknisk Dokumentation & ROM-Sammenhæng
 
-Dette dokument sammenfatter hele den tekniske arkitektur bag **ContemPlate300** og dokumenterer, hvordan **Motorola 68000-firmwaren (`U23`)**, **data-/mikrocode-ROM'en (`U22`)**, **Lexichip ASIC-hardwaren**, **de fysiske målinger på Lexicon 300 v3.5** og **C++-DSP-motorerne (`engines/`)** hænger sammen fra ende til anden.
+Dette dokument sammenfatter hele den tekniske arkitektur bag **LEXICON 300** og dokumenterer, hvordan **Motorola 68000-firmwaren (`U23`)**, **data-/mikrocode-ROM'en (`U22`)**, **Lexichip ASIC-hardwaren**, **de fysiske målinger på Lexicon 300 v3.5** og **C++-DSP-motorerne (`engines/`)** hænger sammen fra ende til anden.
 
 ---
 
