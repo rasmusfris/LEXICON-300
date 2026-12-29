@@ -117,11 +117,11 @@ public:
         const float fbk3 = juce::jlimit (-0.95f, 0.95f, p.fbk3Pct * 0.01f), fbk4 = juce::jlimit (-0.95f, 0.95f, p.fbk4Pct * 0.01f);
         static constexpr std::array<std::array<float, 4>, 2> kInD {{ {{ 45.0f, 74.0f, 156.0f, 241.0f }}, {{ 39.0f, 61.0f, 169.0f, 259.0f }} }};
         static constexpr std::array<float, 4> kInG {{ 0.625f, -0.750f, -0.658f, 0.687f }};
-        static constexpr std::array<float, 2> kApC {{ 215.0f, 338.0f }}, kDC {{ 285.0f, 428.0f }};
-        static constexpr std::array<float, 2> kApB {{ 228.0f, 226.0f }}, kDB {{ 372.0f, 477.0f }};
-        static constexpr std::array<float, 2> kApA {{ 129.0f, 117.0f }}, kDA {{ 601.0f, 766.0f }};
-        static constexpr std::array<std::array<float, 5>, 2> kTA {{ {{ 336.0f, 601.0f, 154.0f, 456.0f, 744.0f }}, {{ 412.0f, 766.0f, 205.0f, 567.0f, 944.0f }} }};
-        static constexpr std::array<std::array<float, 5>, 2> kTB {{ {{ 65.0f, 372.0f, 833.0f, 218.0f, 616.0f }}, {{ 77.0f, 477.0f, 784.0f, 255.0f, 614.0f }} }};
+        static constexpr std::array<float, 2> kApC {{ 271.0f, 281.0f }}, kDC {{ 353.0f, 359.0f }};
+        static constexpr std::array<float, 2> kApB {{ 223.0f, 233.0f }}, kDB {{ 421.0f, 431.0f }};
+        static constexpr std::array<float, 2> kApA {{ 127.0f, 119.0f }}, kDA {{ 677.0f, 691.0f }};
+        static constexpr std::array<std::array<float, 5>, 2> kTA {{ {{ 373.0f, 677.0f, 179.0f, 509.0f, 839.0f }}, {{ 379.0f, 691.0f, 181.0f, 521.0f, 853.0f }} }};
+        static constexpr std::array<std::array<float, 5>, 2> kTB {{ {{ 71.0f, 421.0f, 809.0f, 239.0f, 613.0f }}, {{ 73.0f, 431.0f, 811.0f, 241.0f, 617.0f }} }};
         static constexpr std::array<std::array<float, 5>, 2> kTC {{ {{ 271.0f, 639.0f, 11.0f, 460.0f, 728.0f }}, {{ 243.0f, 605.0f, 77.0f, 428.0f, 752.0f }} }};
         static constexpr std::array<std::array<float, 5>, 2> kSA {{ {{ 1.0f, -1.0f, 1.0f, -1.0f, 1.0f }}, {{ -1.0f, 1.0f, -1.0f, 1.0f, -1.0f }} }};
         static constexpr std::array<std::array<float, 5>, 2> kSB {{ {{ 1.0f, -1.0f, 1.0f, -1.0f, 1.0f }}, {{ 1.0f, -1.0f, 1.0f, 1.0f, -1.0f }} }};
@@ -177,11 +177,14 @@ public:
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
                     const float dc = lp3[b] - dcX[b] + 0.9988f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
-                    const float eTap = 0.35f * dC[b].readLinear (kTC[b][0] * tapScale)
-                                     + 0.35f * dB[b].readLinear (kTB[b][1] * tapScale)
-                                     + 0.30f * dA[b].readLinear (kTA[b][0] * tapScale);
-                    earlyOut[b] = eTap * 0.65f;
-                    tailOut[b]  = (0.72f * lp3[b] + 0.28f * lp2[b]) * 0.85f;
+                    float sEarly = 0.0f, sTail = 0.0f;
+                    for (size_t k = 0; k < 5; ++k) {
+                        sEarly += kSC[b][k] * dC[b].readLinear (kTC[b][k] * tapScale);
+                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (kTB[b][k] * tapScale);
+                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (kTB[b][k] * tapScale);
+                        sTail  += kSA[b][k] * dA[b].readLinear (kTA[b][k] * tapScale);
+                    }
+                    earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
