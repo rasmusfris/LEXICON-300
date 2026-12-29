@@ -8,7 +8,7 @@
 class LexiconModSubroutine {
 public:
     static constexpr double kMasterClockHz = 29761.0;
-    static constexpr double invFs = 1.0 / kMasterClockHz;
+    static constexpr double invHostFs = 1.0 / kMasterClockHz;
 
     // ROM-tabel 0x0005294E (U22+0x1294E, 201 bytes kvartbølge-kurve)
     static constexpr std::array<uint8_t, 201> kWaveQuarter {{
@@ -50,27 +50,27 @@ public:
     }
 
     Output tickMasterClock(float spinVal, float wandUs, float fixedSpinDepth = 0.375f, float wandScale = 1.0f, float spinHzMult = 0.2734375f, double hostFs = 48000.0) {
-        const double fsSafe = std::max(8000.0, hostFs), invFs = 1.0 / fsSafe;
+        const double fsSafe = std::max(8000.0, hostFs), invHostFs = 1.0 / fsSafe;
         Output out;
         if (spinVal <= 0.0f) return out;
 
         // 1. SPIN (SUB_038F28 @ 0x03905C): 800-punkts kvartbølge i 0° / 90° kvadratur
         const double u = std::max(0.0, static_cast<double>(spinVal)) / 48.0; const double u2 = u * u; const double spinHz = (48.0 * ((46.0 / 256.0) * u + (210.0 / 256.0) * u2 * u2 * u)) * static_cast<double>(spinHzMult);
-        phase800 += spinHz * 800.0 * invFs;
+        phase800 += spinHz * 800.0 * invHostFs;
         if (phase800 >= 800.0) phase800 -= 800.0;
         out.spinGainL = 1.0f + fixedSpinDepth * lookupWave800(phase800);
         out.spinGainR = 1.0f + fixedSpinDepth * lookupWave800(phase800 + 200.0);
 
         // 2. WAND (SUB_038F28 @ 0x039158 + SUB_039400 @ 0x039436): 1-polet ROM-slew paa fuld 0..127 XOR-sekvens
         if (wandUs <= 0.0f) return out;
-        rndTimer += 16.0 * invFs;
+        rndTimer += 16.0 * invHostFs;
         if (rndTimer >= 1.0) {
             rndTimer -= 1.0;
             idxA0 = static_cast<uint8_t>((idxA0 + 1) % 31); idxB0 = static_cast<uint8_t>((idxB0 + 1) & 31);
             idxA1 = static_cast<uint8_t>((idxA1 + 1) % 31); idxB1 = static_cast<uint8_t>((idxB1 + 1) & 31);
             target0 = evalXorNorm(idxA0, idxB0); target1 = evalXorNorm(idxA1, idxB1);
         }
-        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 1.15 * invFs));
+        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 1.15 * invHostFs));
         s1_0 += cWander * (target0 - s1_0); 
         s1_1 += cWander * (target1 - s1_1); 
 
