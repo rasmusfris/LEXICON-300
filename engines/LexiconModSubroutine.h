@@ -68,7 +68,7 @@ public:
             idxA1 = static_cast<uint8_t>((idxA1 + 1) % 31); idxB1 = static_cast<uint8_t>((idxB1 + 1) & 31);
             target0 = evalXorNorm(idxA0, idxB0); target1 = evalXorNorm(idxA1, idxB1);
         }
-        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 0.32 * invHostFs));
+        const float cWander = static_cast<float>(1.0 - std::exp(-6.28318530718 * 0.75 * invHostFs));
         s1_0 += cWander * (target0 - s1_0); s2_0 += cWander * (s1_0 - s2_0); 
         s1_1 += cWander * (target1 - s1_1); s2_1 += cWander * (s1_1 - s2_1); 
 
