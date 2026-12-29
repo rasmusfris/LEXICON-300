@@ -12,7 +12,7 @@ struct HallTankConfig {
     float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 3.50f, sinWanderMix = 0.65f;
     float tdcyScale = 1.00f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 0.85f, sprdSpan = 0.25f, bloomGain = 0.55f;
-    float gApC = 0.65f, gApB = 0.65f, inDrive = 1.00f, outGain = 1.00f;
+    float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
     float midDipDb = 0.0f, airShelfDb = 0.0f, spinDepth = 0.375f;
     float plateSizeBase = 108.0f / 256.0f, plateSizeSpan = 189.0f / 256.0f, plateRollScale = 1.65f;
     float plateEarlyGain = 2.45f, plateSprdBase = 0.20f, plateSprdSpan = 3.35f, plateOutGain = 0.42f;
@@ -94,7 +94,7 @@ public:
         const float cOutLp = 1.0f - std::exp (-twoPi * 15500.0f * invSr);
         const float inGain = juce::Decibels::decibelsToGain (p.inLvlDb);
         const float effRtim = p.link ? juce::jlimit (0.05f, 60.49f, p.rtimS * (0.65f + 0.35f * (p.sizeM / 37.1f))) : juce::jmax (0.05f, p.rtimS);
-        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * (550.0f / 256.0f) * lex * (p.concertMode ? 1.12f : 1.0f);
+        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * (1024.0f / 256.0f) * lex * (p.concertMode ? 1.12f : 1.0f);
         const float diffNorm = juce::jlimit (0.0f, 1.0f, lookupDiff (p.diffP) * (360.0f / 256.0f));
         const float shpeNorm = lookupCurve (p.shpeV), rawSprd = lookupCurve (p.sprdV);
         const float sprdNorm = p.link ? juce::jlimit (0.0f, 1.0f, rawSprd * (0.60f + 0.40f * (p.sizeM / 37.1f))) : rawSprd;
@@ -105,15 +105,15 @@ public:
         const float shlfCoeff = 1.0f - std::exp (-twoPi * 2400.0f * invSr);
         const float shlfAtt = (p.shlfDb <= -47.5f) ? 1.0f : (1.0f - juce::Decibels::decibelsToGain (juce::jlimit (-48.0f, 0.0f, p.shlfDb)));
         const float rlvlGain = (p.rlvlDb <= -47.5f) ? 0.0f : juce::Decibels::decibelsToGain (juce::jlimit (-48.0f, 12.0f, p.rlvlDb));
-        const float loopSec = 2.0f * ((215.0f + 285.0f + 228.0f + 372.0f + 129.0f + 601.0f + 338.0f + 428.0f + 226.0f + 477.0f + 117.0f + 766.0f) * 0.5f) * sizeScale / sr;
+        const float loopSec = ((215.0f + 285.0f + 228.0f + 372.0f + 129.0f + 601.0f + 338.0f + 428.0f + 226.0f + 477.0f + 117.0f + 766.0f) * 0.5f) * sizeScale / sr;
         const float effDcy = std::max (0.08f, effRtim);
         const float gDecay = std::min (0.985f, std::pow (10.0f, (-3.0f * loopSec) / effDcy));
         const float gDecayLow = std::min (0.990f, std::pow (10.0f, (-3.0f * loopSec) / std::max (0.08f, effDcy * p.bassMult)));
         const float pdlySamp = juce::jlimit (1.0f, sr * 0.60f, p.pdlyMs * 0.001f * sr);
         const float d1Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly1Ms * 0.001f * sr), d2Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly2Ms * 0.001f * sr);
         const float d3Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly3Ms * 0.001f * sr), d4Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly4Ms * 0.001f * sr);
-        const float g1 = p.lvl1Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
-        const float g3 = p.lvl3Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
+        const float g1 = p.lvl1Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
+        const float g3 = p.lvl3Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
         const float fbk3 = juce::jlimit (-0.95f, 0.95f, p.fbk3Pct * 0.01f), fbk4 = juce::jlimit (-0.95f, 0.95f, p.fbk4Pct * 0.01f);
         static constexpr std::array<std::array<float, 4>, 2> kInD {{ {{ 45.0f, 74.0f, 156.0f, 241.0f }}, {{ 39.0f, 61.0f, 169.0f, 259.0f }} }};
         static constexpr std::array<float, 4> kInG {{ 0.625f, -0.750f, -0.658f, 0.687f }};
@@ -154,7 +154,7 @@ public:
                 const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
                 const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 4.0f * lex, (modOut.spinGainR - 1.0f) * 4.0f * lex }};
-                const std::array<float, 2> fb {{ 0.985f * cfb[0] + 0.14f * cfb[1], 0.985f * cfb[1] + 0.14f * cfb[0] }};
+                const std::array<float, 2> fb {{ 0.70710678f * (cfb[0] + cfb[1]), 0.70710678f * (cfb[0] - cfb[1]) }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
@@ -165,31 +165,31 @@ public:
                     const float u = pd[b] + fbs;
                     const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + 0.50f * rC;
                     apC[b].push (vC); dC[b].push (rC - 0.50f * vC);
-                    const float yC = dC[b].readLinear (kDC[b] * sizeScale);
+                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + sp[b] + wd[b]);
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
                     const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
                     apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
-                    const float yB = dB[b].readLinear (kDB[b] * sizeScale);
+                    const float yB = dB[b].readLinear (kDB[b] * sizeScale + wd[b] * 0.65f);
                     lp2[b] = (1.0f - a_d) * yB + a_d * lp2[b];
-                    const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] - 0.68f * rA;
-                    apA[b].push (vA); dA[b].push (rA + 0.68f * vA);
-                    const float yA = dA[b].readLinear (kDA[b] * sizeScale);
+                    const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] - 0.59f * rA;
+                    apA[b].push (vA); dA[b].push (rA + 0.59f * vA);
+                    const float yA = dA[b].readLinear (kDA[b] * sizeScale - wd[b] * 0.45f);
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
-                    const float fbSig = 0.72f * lp3[b] + 0.28f * lp2[b]; const float dc = fbSig - dcX[b] + 0.9988f * dcY[b]; dcX[b] = fbSig; dcY[b] = dc;
+                    const float dc = lp3[b] - dcX[b] + 0.9988f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
                     float sEarly = 0.0f, sTail = 0.0f;
                     for (size_t k = 0; k < 5; ++k) {
                         sEarly += kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * tapScale * 0.25f, kTC[b][k] * tapScale + wd[b]));
-                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (kTB[b][k] * tapScale);
-                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (kTB[b][k] * tapScale);
-                        sTail  += kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale - wd[b]));
+                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - wd[b]));
+                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - wd[b]));
+                        sTail  += kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale + wd[b]));
                     }
                     earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                // mtL/mtR fjernet
+                earlyOut[0] += mtL * 0.5f; earlyOut[1] += mtR * 0.5f;
                 const float earlyG = (320.0f - 272.0f * shpeNorm) / 256.0f, tailG = (160.0f + 224.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
