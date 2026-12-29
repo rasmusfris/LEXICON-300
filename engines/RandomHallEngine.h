@@ -10,7 +10,7 @@
 
 struct HallTankConfig {
     float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 3.50f, sinWanderMix = 0.65f;
-    float tdcyScale = 0.75f, rollScale = 1.00f, roll2PoleMix = 0.10f;
+    float tdcyScale = 1.00f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 0.85f, sprdSpan = 0.25f, bloomGain = 0.55f;
     float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
     float midDipDb = 0.0f, airShelfDb = 0.0f, spinDepth = 0.375f;
@@ -94,7 +94,7 @@ public:
         const float cOutLp = 1.0f - std::exp (-twoPi * 15500.0f * invSr);
         const float inGain = juce::Decibels::decibelsToGain (p.inLvlDb);
         const float effRtim = p.link ? juce::jlimit (0.05f, 60.49f, p.rtimS * (0.65f + 0.35f * (p.sizeM / 37.1f))) : juce::jmax (0.05f, p.rtimS);
-        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * 1.0f * lex * (p.concertMode ? 1.12f : 1.0f);
+        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * (1024.0f / 256.0f) * lex * (p.concertMode ? 1.12f : 1.0f);
         const float diffNorm = juce::jlimit (0.0f, 1.0f, lookupDiff (p.diffP) * (360.0f / 256.0f));
         const float shpeNorm = lookupCurve (p.shpeV), rawSprd = lookupCurve (p.sprdV);
         const float sprdNorm = p.link ? juce::jlimit (0.0f, 1.0f, rawSprd * (0.60f + 0.40f * (p.sizeM / 37.1f))) : rawSprd;
@@ -112,8 +112,8 @@ public:
         const float pdlySamp = juce::jlimit (1.0f, sr * 0.60f, p.pdlyMs * 0.001f * sr);
         const float d1Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly1Ms * 0.001f * sr), d2Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly2Ms * 0.001f * sr);
         const float d3Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly3Ms * 0.001f * sr), d4Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly4Ms * 0.001f * sr);
-        const float g1 = p.lvl1Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
-        const float g3 = p.lvl3Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
+        const float g1 = p.lvl1Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
+        const float g3 = p.lvl3Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
         const float fbk3 = juce::jlimit (-0.95f, 0.95f, p.fbk3Pct * 0.01f), fbk4 = juce::jlimit (-0.95f, 0.95f, p.fbk4Pct * 0.01f);
         static constexpr std::array<std::array<float, 4>, 2> kInD {{ {{ 45.0f, 74.0f, 156.0f, 241.0f }}, {{ 39.0f, 61.0f, 169.0f, 259.0f }} }};
         static constexpr std::array<float, 4> kInG {{ 0.625f, -0.750f, -0.658f, 0.687f }};
