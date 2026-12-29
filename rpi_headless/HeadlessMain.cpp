@@ -94,7 +94,7 @@ public:
     juce::String getMetersJson() {
         return "{\"inL\":" + juce::String(inL.load(), 4) + ",\"inR\":" + juce::String(inR.load(), 4) +
                ",\"outL\":" + juce::String(outL.load(), 4) + ",\"outR\":" + juce::String(outR.load(), 4) +
-               ",\"cpu\":" + juce::String(dm.getCpuUsage() * 100.0, 1) + ",\"ver\":\"12.3.1\"}";
+               ",\"cpu\":" + juce::String(dm.getCpuUsage() * 100.0, 1) + ",\"ver\":\"12.3.2\"}";
     }
 
     juce::String getStateJson() {
