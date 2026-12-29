@@ -7,7 +7,6 @@
 // 1:1 Lexicon 300 Modulations-subrutine v9.6.87 (U22/U23 SUB_038F28 + SUB_039400)
 class LexiconModSubroutine {
 public:
-    static constexpr double invHostFs = 1.0 / kMasterClockHz;
 
     // ROM-tabel 0x0005294E (U22+0x1294E, 201 bytes kvartbølge-kurve)
     static constexpr std::array<uint8_t, 201> kWaveQuarter {{
