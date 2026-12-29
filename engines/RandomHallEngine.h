@@ -10,7 +10,7 @@
 
 struct HallTankConfig {
     float spinHzMult = 0.2734375f, spinSamples = 6.5f, wandScale = 3.50f, sinWanderMix = 0.65f;
-    float tdcyScale = 1.00f, rollScale = 1.00f, roll2PoleMix = 0.10f;
+    float tdcyScale = 160.0f / 256.0f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 0.85f, sprdSpan = 0.25f, bloomGain = 0.55f;
     float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
     float midDipDb = 0.0f, airShelfDb = 0.0f, spinDepth = 0.375f;
@@ -107,7 +107,7 @@ public:
         const float rlvlGain = (p.rlvlDb <= -47.5f) ? 0.0f : juce::Decibels::decibelsToGain (juce::jlimit (-48.0f, 12.0f, p.rlvlDb));
         const float loopSec = ((215.0f + 285.0f + 228.0f + 372.0f + 129.0f + 601.0f + 338.0f + 428.0f + 226.0f + 477.0f + 117.0f + 766.0f) * 0.5f) * sizeScale / sr;
         const float effDcy = std::max (0.08f, effRtim);
-        const float gDecay = std::min (0.985f, std::pow (10.0f, (-3.0f * loopSec) / effDcy));
+        const float gDecay = std::min (0.985f, std::pow (10.0f, (-3.45f * loopSec) / effDcy));
         const float gDecayLow = std::min (0.990f, std::pow (10.0f, (-3.0f * loopSec) / std::max (0.08f, effDcy * p.bassMult)));
         const float pdlySamp = juce::jlimit (1.0f, sr * 0.60f, p.pdlyMs * 0.001f * sr);
         const float d1Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly1Ms * 0.001f * sr), d2Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly2Ms * 0.001f * sr);
@@ -154,7 +154,7 @@ public:
                 const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
                 const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 4.0f * lex, (modOut.spinGainR - 1.0f) * 4.0f * lex }};
-                const std::array<float, 2> fb {{ 0.70710678f * (cfb[0] + cfb[1]), 0.70710678f * (cfb[0] - cfb[1]) }};
+                const std::array<float, 2> fb {{ (244.0f / 256.0f) * cfb[0] + (68.0f / 256.0f) * cfb[1], (244.0f / 256.0f) * cfb[1] + (68.0f / 256.0f) * cfb[0] }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
@@ -165,7 +165,7 @@ public:
                     const float u = pd[b] + fbs;
                     const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + 0.50f * rC;
                     apC[b].push (vC); dC[b].push (rC - 0.50f * vC);
-                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + sp[b] + wd[b]);
+                    const float yC = dC[b].readLinear (kDC[b] * sizeScale + wd[b]);
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
                     const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
                     apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
@@ -179,24 +179,24 @@ public:
                     cfb[b] = dc;
                     float sEarly = 0.0f, sTail = 0.0f;
                     for (size_t k = 0; k < 5; ++k) {
-                        sEarly += kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * tapScale * 0.25f, kTC[b][k] * tapScale + wd[b]));
-                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - wd[b]));
-                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - wd[b]));
-                        sTail  += kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale + wd[b]));
+                        sEarly += kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * tapScale * 0.25f, kTC[b][k] * tapScale + sp[b]));
+                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
+                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
+                        sTail  += kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale + sp[b]));
                     }
                     earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                earlyOut[0] += mtL * 0.5f; earlyOut[1] += mtR * 0.5f;
+                earlyOut[0] += mtL * 0.22f; earlyOut[1] += mtR * 0.22f;
                 const float earlyG = (320.0f - 272.0f * shpeNorm) / 256.0f, tailG = (160.0f + 224.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
                 const float rawL = (eMid + eSide) + (tMid + tSide), rawR = (eMid - eSide) + (tMid - tSide);
                 const float spinMask = (1.0f - 0.75f * wandNorm) * (88.0f / 256.0f);
                 const float sA = (modOut.spinGainL - 1.0f) * spinMask, sB = (modOut.spinGainR - 1.0f) * spinMask;
-                const float tL = (rawL * (1.0f + sA) + rawR * sB) * cfg.bloomGain, tR = (rawR * (1.0f - sA) - rawL * sB) * cfg.bloomGain;
+                const float tL = rawL * cfg.bloomGain, tR = rawR * cfg.bloomGain;
                 shlfL += shlfCoeff * (tL - shlfL); shlfR += shlfCoeff * (tR - shlfR);
                 const float revL = (tL - shlfAtt * (tL - shlfL)) * rlvlGain, revR = (tR - shlfAtt * (tR - shlfR)) * rlvlGain;
                 roll1L += rollCoeff * (revL - roll1L); roll1R += rollCoeff * (revR - roll1R);
