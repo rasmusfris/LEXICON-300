@@ -162,7 +162,8 @@ public:
                 const float spMask = std::max (0.0f, 1.0f - 0.75f * wandNorm);
                 const float m0 = modOut.wandDelaySampL + (modOut.spinGainL - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
-                const std::array<float, 2> ms {{ m0, m1 }};
+                const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
+                const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 4.0f * lex, (modOut.spinGainR - 1.0f) * 4.0f * lex }};
                 const std::array<float, 2> fb {{ 0.70710678f * (cfb[0] + cfb[1]), 0.70710678f * (cfb[0] - cfb[1]) }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
