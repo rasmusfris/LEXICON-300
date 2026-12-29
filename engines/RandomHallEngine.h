@@ -112,8 +112,8 @@ public:
         const float pdlySamp = juce::jlimit (1.0f, sr * 0.60f, p.pdlyMs * 0.001f * sr);
         const float d1Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly1Ms * 0.001f * sr), d2Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly2Ms * 0.001f * sr);
         const float d3Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly3Ms * 0.001f * sr), d4Samp = juce::jlimit (1.0f, sr * 2.50f, p.dly4Ms * 0.001f * sr);
-        const float g1 = p.lvl1Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
-        const float g3 = p.lvl3Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -95.0f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
+        const float g1 = p.lvl1Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl1Db), g2 = p.lvl2Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl2Db);
+        const float g3 = p.lvl3Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl3Db), g4 = p.lvl4Db <= -47.5f ? 0.0f : juce::Decibels::decibelsToGain (p.lvl4Db);
         const float fbk3 = juce::jlimit (-0.95f, 0.95f, p.fbk3Pct * 0.01f), fbk4 = juce::jlimit (-0.95f, 0.95f, p.fbk4Pct * 0.01f);
         static constexpr std::array<std::array<float, 4>, 2> kInD {{ {{ 45.0f, 74.0f, 156.0f, 241.0f }}, {{ 39.0f, 61.0f, 169.0f, 259.0f }} }};
         static constexpr std::array<float, 4> kInG {{ 0.625f, -0.750f, -0.658f, 0.687f }};
@@ -189,7 +189,7 @@ public:
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                earlyOut[0] += mtL * 0.5f; earlyOut[1] += mtR * 0.5f;
+                // mtL/mtR fjernet
                 const float earlyG = (320.0f - 272.0f * shpeNorm) / 256.0f, tailG = (160.0f + 224.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
