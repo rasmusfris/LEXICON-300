@@ -13,7 +13,7 @@ struct HallTankConfig {
     float tdcyScale = 160.0f / 256.0f, rollScale = 1.00f, roll2PoleMix = 0.10f;
     float sprdBase = 0.85f, sprdSpan = 0.25f, bloomGain = 0.55f;
     float gApC = 0.50f, gApB = 0.50f, inDrive = 1.00f, outGain = 1.00f;
-    float midDipDb = 0.0f, airShelfDb = 0.0f, spinDepth = 0.875f;
+    float midDipDb = 0.0f, airShelfDb = 0.0f, spinDepth = 0.5625f;
     float plateSizeBase = 108.0f / 256.0f, plateSizeSpan = 189.0f / 256.0f, plateRollScale = 1.65f;
     float plateEarlyGain = 2.45f, plateSprdBase = 0.20f, plateSprdSpan = 3.35f, plateOutGain = 0.42f;
     float ambSizeQ8 = 174.0f / 256.0f, ambRtimQ8 = 200.0f / 256.0f, ambTdcyQ8 = 56.0f / 256.0f;
@@ -153,7 +153,7 @@ public:
                 const float m0 = modOut.wandDelaySampL + (modOut.spinGainL - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
-                const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 6.0f * lex, (modOut.spinGainR - 1.0f) * 6.0f * lex }};
+                const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 5.0f * lex, (modOut.spinGainR - 1.0f) * 5.0f * lex }};
                 const std::array<float, 2> fb {{ (244.0f / 256.0f) * cfb[0] + (68.0f / 256.0f) * cfb[1], (244.0f / 256.0f) * cfb[1] + (68.0f / 256.0f) * cfb[0] }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
