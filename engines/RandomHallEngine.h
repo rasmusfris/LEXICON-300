@@ -180,17 +180,17 @@ public:
                     float sEarly = 0.0f, sTail = 0.0f;
                     for (size_t k = 0; k < 5; ++k) {
                         sEarly += kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * tapScale * 0.25f, kTC[b][k] * tapScale + sp[b]));
-                        sEarly += 0.65f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
-                        sTail  += 0.35f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
-                        sTail  += kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale - sp[b]));
+                        sEarly += 0.25f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
+                        sTail  += 0.75f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
+                        sTail  += 1.25f * kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * tapScale * 0.25f, kTA[b][k] * tapScale - sp[b]));
                     }
                     earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                earlyOut[0] += mtL * 0.22f; earlyOut[1] += mtR * 0.22f;
-                const float earlyG = (320.0f - 272.0f * shpeNorm) / 256.0f, tailG = (160.0f + 224.0f * shpeNorm) / 256.0f;
+                earlyOut[0] += mtL * 0.14f; earlyOut[1] += mtR * 0.14f;
+                const float earlyG = (304.0f - 280.0f * shpeNorm) / 256.0f, tailG = (128.0f + 288.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
                 const float rawL = (eMid + eSide) + (tMid + tSide), rawR = (eMid - eSide) + (tMid - tSide);
