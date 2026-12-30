@@ -158,7 +158,7 @@ public:
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
-                const float gTankC = 0.50f, gTankB = 0.50f, gTankA = -0.59f;
+                const float gTankC = 0.05f + 0.45f * diffNorm, gTankB = 0.05f + 0.45f * diffNorm, gTankA = -(0.38f + 0.21f * diffNorm);
                 for (size_t b = 0; b < 2; ++b) {
                     float fbs = fb[b];
                     low[b] += xovrCoeff * (fbs - low[b]);
