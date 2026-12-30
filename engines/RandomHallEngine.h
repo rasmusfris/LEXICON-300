@@ -94,7 +94,7 @@ public:
         const float cOutLp = 1.0f - std::exp (-twoPi * 15500.0f * invSr);
         const float inGain = juce::Decibels::decibelsToGain (p.inLvlDb);
         const float effRtim = p.link ? juce::jlimit (0.05f, 60.49f, p.rtimS * (0.65f + 0.35f * (p.sizeM / 37.1f))) : juce::jmax (0.05f, p.rtimS);
-        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * (1024.0f / 256.0f) * lex * (p.concertMode ? 1.12f : 1.0f);
+        const float sizeScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * (2048.0f / 256.0f) * lex * (p.concertMode ? 1.12f : 1.0f);
         const float diffNorm = juce::jlimit (0.0f, 1.0f, lookupDiff (p.diffP) * (360.0f / 256.0f));
         const float shpeNorm = lookupCurve (p.shpeV), rawSprd = lookupCurve (p.sprdV);
         const float sprdNorm = p.link ? juce::jlimit (0.0f, 1.0f, rawSprd * (0.60f + 0.40f * (p.sizeM / 37.1f))) : rawSprd;
@@ -157,7 +157,7 @@ public:
                 const std::array<float, 2> fb {{ (247.0f / 256.0f) * cfb[0] + (67.0f / 256.0f) * cfb[1], (247.0f / 256.0f) * cfb[1] - (67.0f / 256.0f) * cfb[0] }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
-                const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
+                const float tapScale = (sizeScale * 0.5f) * ((144.0f + 112.0f * sprdNorm) / 256.0f);
                 const float effDiff = std::min (1.0f, diffNorm + 0.55f * shpeNorm);
                 const float gTankC = 0.05f + 0.45f * effDiff, gTankB = 0.05f + 0.45f * effDiff, gTankA = -(0.35f + 0.24f * effDiff);
                 for (size_t b = 0; b < 2; ++b) {
