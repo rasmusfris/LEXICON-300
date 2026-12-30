@@ -291,7 +291,7 @@ void ContemPlate300AudioProcessorEditor::paint (juce::Graphics& g) {
         g.setColour (((nR >= thresh - 0.03f) || (std::abs (pR - thresh) < 0.04f && peakHoldR > 0.003f)) ? ledCol : ledCol.withAlpha (0.14f)); g.fillRect (71.0f, sy, 11.0f, 6.5f);
     }
     g.setColour (juce::Colour (0xffe2e8f0)); g.setFont (juce::Font (juce::FontOptions (15.0f, juce::Font::bold))); g.drawText ("lexicon", 40, 195, 58, 16, juce::Justification::centredLeft);
-    g.setColour (juce::Colour (0xff1ad8dc)); g.setFont (juce::Font (juce::FontOptions (11.0f, juce::Font::bold))); g.drawText ("300  12.7.2 [PLATE]", 40, 210, 68, 14, juce::Justification::centredLeft);
+    g.setColour (juce::Colour (0xff1ad8dc)); g.setFont (juce::Font (juce::FontOptions (11.0f, juce::Font::bold))); g.drawText ("300  12.7.3 [PLATE]", 40, 210, 68, 14, juce::Justification::centredLeft);
 
     const juce::Rectangle<float> vfdRect (112.0f, 44.0f, 428.0f, 130.0f);
     g.setColour (juce::Colour (0xff041316)); g.fillRoundedRectangle (vfdRect, 5.0f);

@@ -191,7 +191,7 @@ public:
                         const float endTapScale = tapScale * (0.85f + 0.35f * shpeNorm);
                         sTail  += 1.25f * kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * endTapScale * 0.25f, kTA[b][k] * endTapScale - sp[b]));
                     }
-                    earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f;
+                    const float tailRtimGain = juce::jlimit (0.0f, 1.0f, (effDcy - 0.22f) / 0.65f); earlyOut[b] = sEarly * 0.25f; tailOut[b] = sTail * 0.25f * tailRtimGain;
                 }
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 2559.0f * mtScale);
