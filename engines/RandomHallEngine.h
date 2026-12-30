@@ -158,21 +158,22 @@ public:
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
+                const float gTankC = 0.50f * diffNorm, gTankB = 0.50f * diffNorm, gTankA = -0.59f * diffNorm;
                 for (size_t b = 0; b < 2; ++b) {
                     float fbs = fb[b];
                     low[b] += xovrCoeff * (fbs - low[b]);
                     fbs = low[b] * gDecayLow + (fbs - low[b]) * gDecay;
                     const float u = pd[b] + fbs;
-                    const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + 0.50f * rC;
-                    apC[b].push (vC); dC[b].push (rC - 0.50f * vC);
+                    const float rC = apC[b].readLinear (kApC[b] * sizeScale), vC = u + gTankC * rC;
+                    apC[b].push (vC); dC[b].push (rC - gTankC * vC);
                     const float yC = dC[b].readLinear (kDC[b] * sizeScale);
                     lp1[b] = (1.0f - a_d) * yC + a_d * lp1[b];
-                    const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + 0.50f * rB;
-                    apB[b].push (vB); dB[b].push (rB - 0.50f * vB);
+                    const float rB = apB[b].readLinear (kApB[b] * sizeScale), vB = lp1[b] + gTankB * rB;
+                    apB[b].push (vB); dB[b].push (rB - gTankB * vB);
                     const float yB = dB[b].readLinear (kDB[b] * sizeScale + wd[b]);
                     lp2[b] = (1.0f - a_d) * yB + a_d * lp2[b];
-                    const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] - 0.59f * rA;
-                    apA[b].push (vA); dA[b].push (rA + 0.59f * vA);
+                    const float rA = apA[b].readLinear (kApA[b] * sizeScale), vA = lp2[b] + gTankA * rA;
+                    apA[b].push (vA); dA[b].push (rA - gTankA * vA);
                     const float yA = dA[b].readLinear (kDA[b] * sizeScale);
                     lp3[b] = (1.0f - a_d) * yA + a_d * lp3[b];
                     const float dc = lp3[b] - dcX[b] + 0.9997f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
@@ -189,7 +190,8 @@ public:
                 const float mtScale = juce::jlimit (0.15f, 1.50f, p.sizeM / 37.1f) * lex;
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 3309.0f * mtScale);
-                earlyOut[0] += mtL * 0.14f; earlyOut[1] += mtR * 0.14f;
+                const float mtGain = 0.36f * (1.25f - 0.70f * diffNorm);
+                earlyOut[0] += mtL * mtGain; earlyOut[1] += mtR * mtGain;
                 const float earlyG = (288.0f - 248.0f * shpeNorm) / 256.0f, tailG = 272.0f / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
