@@ -181,9 +181,12 @@ public:
                     const float dc = lp3[b] - dcX[b] + 0.9997f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
                     float sEarly = 0.0f, sTail = 0.0f;
+                    const float earlyTapScale = tapScale * (1.25f - 0.25f * shpeNorm);
+                    const float earlyFill = shpeNorm;
                     for (size_t k = 0; k < 5; ++k) {
-                        sEarly += kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * tapScale * 0.25f, kTC[b][k] * tapScale + sp[b]));
-                        sEarly += 0.25f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
+                        const float wC = (k == 2 || k == 3) ? earlyFill : 1.0f;
+                        sEarly += wC * kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * earlyTapScale * 0.25f, kTC[b][k] * earlyTapScale + sp[b]));
+                        sEarly += (0.25f * earlyFill) * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * earlyTapScale * 0.25f, kTB[b][k] * earlyTapScale - sp[b]));
                         sTail  += 0.75f * kSB[b][k] * dB[b].readLinear (std::max(kTB[b][k] * tapScale * 0.25f, kTB[b][k] * tapScale - sp[b]));
                         const float endTapScale = tapScale * (0.85f + 0.35f * shpeNorm);
                         sTail  += 1.25f * kSA[b][k] * dA[b].readLinear (std::max(kTA[b][k] * endTapScale * 0.25f, kTA[b][k] * endTapScale - sp[b]));
