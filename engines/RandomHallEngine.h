@@ -158,8 +158,8 @@ public:
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
-                const float effDiff = std::min (1.0f, diffNorm + 0.35f * shpeNorm);
-                const float gTankC = 0.05f + 0.45f * effDiff, gTankB = 0.05f + 0.45f * effDiff, gTankA = -(0.38f + 0.21f * effDiff);
+                const float effDiff = std::min (1.0f, diffNorm + 0.55f * shpeNorm);
+                const float gTankC = 0.05f + 0.45f * effDiff, gTankB = 0.05f + 0.45f * effDiff, gTankA = -(0.35f + 0.24f * effDiff);
                 for (size_t b = 0; b < 2; ++b) {
                     float fbs = fb[b];
                     low[b] += xovrCoeff * (fbs - low[b]);
@@ -181,8 +181,8 @@ public:
                     const float dc = lp3[b] - dcX[b] + 0.9997f * dcY[b]; dcX[b] = lp3[b]; dcY[b] = dc;
                     cfb[b] = dc;
                     float sEarly = 0.0f, sTail = 0.0f;
-                    const float earlyTapScale = tapScale * (1.25f - 0.25f * shpeNorm);
-                    const float earlyFill = shpeNorm;
+                    const float earlyTapScale = tapScale;
+                    const float earlyFill = 1.0f;
                     for (size_t k = 0; k < 5; ++k) {
                         const float wC = (k == 2 || k == 3) ? earlyFill : 1.0f;
                         sEarly += wC * kSC[b][k] * dC[b].readLinear (std::max(kTC[b][k] * earlyTapScale * 0.25f, kTC[b][k] * earlyTapScale + sp[b]));
@@ -197,7 +197,7 @@ public:
                 const float mtL = -0.58f * preDelayL.readLinear (pdlySamp + 455.0f * mtScale) + 0.52f * preDelayL.readLinear (pdlySamp + 741.0f * mtScale) + 0.46f * preDelayL.readLinear (pdlySamp + 1196.0f * mtScale) - 0.40f * preDelayL.readLinear (pdlySamp + 2559.0f * mtScale);
                 const float mtR = -0.58f * preDelayR.readLinear (pdlySamp + 479.0f * mtScale) + 0.52f * preDelayR.readLinear (pdlySamp + 773.0f * mtScale) + 0.46f * preDelayR.readLinear (pdlySamp + 1250.0f * mtScale) - 0.40f * preDelayR.readLinear (pdlySamp + 3309.0f * mtScale);
                 const float mtGain = 0.0f; (void)mtL; (void)mtR; (void)mtGain;
-                const float earlyG = (288.0f - 248.0f * shpeNorm) / 256.0f, tailG = 272.0f / 256.0f;
+                const float earlyG = (308.0f - 288.0f * shpeNorm) / 256.0f, tailG = (72.0f + 324.0f * shpeNorm) / 256.0f;
                 const float eMid = 0.5f * (earlyOut[0] + earlyOut[1]) * earlyG, eSide = 0.5f * (earlyOut[0] - earlyOut[1]) * earlyG * (1.00f + 0.50f * sprdNorm);
                 const float tMid = 0.5f * (tailOut[0] + tailOut[1]) * tailG, tSide = 0.5f * (tailOut[0] - tailOut[1]) * tailG * (cfg.sprdBase + cfg.sprdSpan * sprdNorm);
                 const float rawL = (eMid + eSide) + (tMid + tSide), rawR = (eMid - eSide) + (tMid - tSide);
