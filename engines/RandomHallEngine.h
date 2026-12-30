@@ -107,7 +107,7 @@ public:
         const float rlvlGain = (p.rlvlDb <= -47.5f) ? 0.0f : juce::Decibels::decibelsToGain (juce::jlimit (-48.0f, 12.0f, p.rlvlDb));
         const float loopSec = ((215.0f + 285.0f + 228.0f + 372.0f + 129.0f + 601.0f + 338.0f + 428.0f + 226.0f + 477.0f + 117.0f + 766.0f) * 0.5f) * sizeScale / sr;
         const float effDcy = std::max (0.08f, effRtim);
-        const float gDecay = std::min (0.985f, std::pow (10.0f, (-3.45f * loopSec) / effDcy));
+        const float gDecay = std::min (0.985f, std::pow (10.0f, (-3.12f * loopSec) / effDcy));
         const float gDecayLow = std::min (0.990f, std::pow (10.0f, (-3.0f * loopSec) / std::max (0.08f, effDcy * p.bassMult)));
         const float pdlySamp = juce::jlimit (1.0f, sr * 0.60f, p.pdlyMs * 0.001f * sr);
         const float d1Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly1Ms * 0.001f * sr), d2Samp = juce::jlimit (1.0f, sr * 0.60f, p.dly2Ms * 0.001f * sr);
@@ -154,7 +154,7 @@ public:
                 const float m1 = modOut.wandDelaySampR + (modOut.spinGainR - 1.0f) * (1024.0f / 256.0f) * lex * spMask;
                 const std::array<float, 2> wd {{ modOut.wandDelaySampL, modOut.wandDelaySampR }};
                 const std::array<float, 2> sp {{ (modOut.spinGainL - 1.0f) * 5.0f * lex, (modOut.spinGainR - 1.0f) * 5.0f * lex }};
-                const std::array<float, 2> fb {{ (158.0f / 256.0f) * cfb[0] + (201.0f / 256.0f) * cfb[1], (158.0f / 256.0f) * cfb[1] - (201.0f / 256.0f) * cfb[0] }};
+                const std::array<float, 2> fb {{ (247.0f / 256.0f) * cfb[0] + (67.0f / 256.0f) * cfb[1], (247.0f / 256.0f) * cfb[1] - (67.0f / 256.0f) * cfb[0] }};
                 const std::array<float, 2> pd {{ pdL, pdR }};
                 std::array<float, 2> earlyOut {{ 0.0f, 0.0f }}, tailOut {{ 0.0f, 0.0f }};
                 const float tapScale = sizeScale * ((144.0f + 112.0f * sprdNorm) / 256.0f);
